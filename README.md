@@ -4,6 +4,26 @@ Streamlit app para formatear IOCs en CSV listo para usar.
 
 ## Uso
 
+### Con entorno virtual (recomendado)
+
+```bash
+# Crear el entorno virtual
+python -m venv .venv
+
+# Activarlo (Windows)
+.venv\Scripts\activate
+
+# Instalar dependencias
+pip install streamlit pandas
+
+# Ejecutar la app
+streamlit run app.py
+```
+
+> Para salir del entorno virtual: `deactivate`
+
+### Sin entorno virtual
+
 ```bash
 pip install streamlit pandas
 streamlit run app.py

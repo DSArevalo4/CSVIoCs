@@ -2,6 +2,7 @@ import streamlit as st
 import re
 import pandas as pd
 from io import StringIO
+import numpy as np
 
 # ---------------------------------------------------------------------------
 # Configuración de la página
@@ -16,10 +17,31 @@ st.caption("Pega tus IOCs, procésalos y descarga el CSV listo para usar.")
 
 def defang_to_real(ioc: str) -> str:
     """Convierte notación defangeada a texto real."""
+    # Limpiar caracteres extra al inicio
+    ioc = re.sub(r'^[\]\[]+', '', ioc)
+    
+    # Reemplazar esquemas defangeados
+    ioc = ioc.replace("hxxps[://]", "https://")
+    ioc = ioc.replace("hxxp[://]", "http://")
     ioc = ioc.replace("hxxps://", "https://")
     ioc = ioc.replace("hxxp://", "http://")
+    
+    # Limpiar el patrón ][http:// o ][https:// (texto basura antes del protocolo real)
+    ioc = re.sub(r'\]\[https?://', '', ioc)
+    
+    # Reemplazar notaciones con corchetes
     ioc = ioc.replace("[.]", ".")
     ioc = ioc.replace("[:]", ":")
+    ioc = ioc.replace("[@]", "@")
+    
+    # Limpiar corchetes extra después del protocolo
+    ioc = re.sub(r'(https?://)\]', r'\1', ioc)
+    
+    # Limpiar corchetes aislados
+    ioc = ioc.replace("][", "")
+    ioc = ioc.replace("[", "")
+    ioc = ioc.replace("]", "")
+    
     return ioc
 
 
@@ -122,7 +144,15 @@ if st.button("⚙️ Procesar IOCs", type="primary"):
         df = process_iocs(raw_input)
 
         st.success(f"✅ Se procesaron **{len(df)}** IOC(s).")
-        st.dataframe(df, use_container_width=True)
+        
+        # Aplicar estilos: resaltar en rojo los "unknown"
+        def highlight_unknown(row):
+            if row['Type'] == 'unknown':
+                return ['background-color: red; color: white'] * len(row)
+            return [''] * len(row)
+        
+        styled_df = df.style.apply(highlight_unknown, axis=1)
+        st.dataframe(styled_df, use_container_width=True)
 
         # Generar CSV en memoria
         csv_buffer = StringIO()

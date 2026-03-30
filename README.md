@@ -25,8 +25,7 @@ streamlit run app.py
 ### Sin entorno virtual
 
 ```bash
-pip install streamlit pandas
-streamlit run app.py
+
 ```
 
 Pega tus IOCs (uno por línea), presiona **Procesar IOCs** y descarga `iocs_formateados.csv`.
@@ -51,3 +50,5 @@ Soporta notación defangeada: `hxxps://`, `[.]`
 Type,Object,Description
 url,https://evil.com,CIC nemesis
 ```
+pip install streamlit pandas
+streamlit run app.py

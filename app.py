@@ -8,7 +8,7 @@ import numpy as np
 # Configuración de la página
 # ---------------------------------------------------------------------------
 st.set_page_config(page_title="IOC Formatter", page_icon="🛡️", layout="centered")
-st.title("🛡️ IOC Formatter — CIC nemesis")
+st.title("🛡️ IOC Formatter")
 st.caption("Pega tus IOCs, procésalos y descarga el CSV listo para usar.")
 
 # ---------------------------------------------------------------------------
@@ -97,7 +97,7 @@ def detect_type(ioc: str) -> str:
     return "unknown"
 
 
-def process_iocs(raw_text: str) -> pd.DataFrame:
+def process_iocs(raw_text: str, description: str) -> pd.DataFrame:
     """
     Procesa el texto crudo:
     1. Divide por líneas.
@@ -115,7 +115,7 @@ def process_iocs(raw_text: str) -> pd.DataFrame:
         rows.append({
             "Type":        ioc_type,
             "Object":      ioc_clean,
-            "Description": "CIC nemesis",
+            "Description": description,
         })
     return pd.DataFrame(rows, columns=["Type", "Object", "Description"])
 
@@ -136,12 +136,20 @@ raw_input = st.text_area(
     ),
 )
 
+description_input = st.text_input(
+    label="📝 Descripción para todos los IOCs:",
+value="IOCS procesados",
+    help="Esta descripción se escribirá en la columna Description del CSV.",
+)
+
 # Botón principal
 if st.button("⚙️ Procesar IOCs", type="primary"):
     if not raw_input.strip():
         st.warning("⚠️ El área de texto está vacía. Pega al menos un IOC.")
+    elif not description_input.strip():
+        st.warning("⚠️ La descripción está vacía. Escribe una descripción antes de procesar.")
     else:
-        df = process_iocs(raw_input)
+        df = process_iocs(raw_input, description_input.strip())
 
         st.success(f"✅ Se procesaron **{len(df)}** IOC(s).")
         

@@ -48,7 +48,7 @@ Soporta notación defangeada: `hxxps://`, `[.]`
 
 ```
 Type,Object,Description
-url,https://evil.com,CIC nemesis
+url,https://evil.com,IOCSPROCESADOS
 ```
 pip install streamlit pandas
 streamlit run app.py
